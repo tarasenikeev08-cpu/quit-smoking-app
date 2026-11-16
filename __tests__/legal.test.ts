@@ -45,7 +45,7 @@ test('inline formatting: bold, italic, code, links', () => {
 test('blocks: headings, lists, quotes, rules, wrapped paragraphs', () => {
   const b = parseMarkdown('# T\n\nline one\nline two\n\n- a\n- b\n\n1. x\n\n> q\n\n---');
   expect(b.map(x => x.kind)).toEqual(['heading', 'paragraph', 'list', 'list', 'quote', 'rule']);
-  expect((b[1] as any).inline[0].text).toBe('line one line two');
+  expect((b[1] as any).inline[0].text).toBe('line one\nline two');
 });
 
 test('splits the pack into exactly the three in-app documents', () => {

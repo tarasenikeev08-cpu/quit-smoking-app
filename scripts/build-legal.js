@@ -35,7 +35,15 @@ if (check) {
     console.error('[legal] Ember_Legal_Pack.md is missing — the app is showing placeholder legal text.');
     process.exit(1);
   }
-  console.log('[legal] Ember_Legal_Pack.md present.');
+  // "[DATE]", "[support@your-domain.com]" — bracketed fields not followed by
+  // "(" (which would be a Markdown link) still need filling in
+  const text = fs.readFileSync(src, 'utf8').split('\n').filter(l => !l.startsWith('>')).join('\n'); // skip the pack's own notes
+  const unfilled = [...new Set(text.match(/\[[^\]\n]+\](?!\()/g) || [])];
+  if (unfilled.length) {
+    console.error(`[legal] Unfilled fields in Ember_Legal_Pack.md: ${unfilled.join(', ')}`);
+    process.exit(1);
+  }
+  console.log('[legal] Ember_Legal_Pack.md present and complete.');
   process.exit(0);
 }
 

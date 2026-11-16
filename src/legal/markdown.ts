@@ -49,7 +49,8 @@ export function parseMarkdown(md: string): Block[] {
   let list: {ordered: boolean; items: string[]} | null = null;
 
   const flushPara = () => {
-    if (para.length) blocks.push({kind: 'paragraph', inline: parseInline(para.join(' '))});
+    // keep the author's line breaks (e.g. Effective date / Provider / Contact)
+    if (para.length) blocks.push({kind: 'paragraph', inline: parseInline(para.join('\n'))});
     para = [];
   };
   const flushList = () => {

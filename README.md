@@ -183,7 +183,7 @@ onboarding. v1 has no account or server copy, so this is complete deletion.
 | R5 | No network calls carrying user data | PASS (release no longer requests `INTERNET`) |
 | R6 | iOS privacy manifest accurate (no tracking, no collected data, reasons declared) | PASS |
 | R7 | Data stays on device; user can delete it | PASS |
-| R8 | Privacy Policy / Terms / Medical Disclaimer in app and linked | BLOCKED — placeholder until `Ember_Legal_Pack.md` is added |
+| R8 | Privacy Policy / Terms / Medical Disclaimer in app and linked | PASS for wiring; fill `[DATE]` and the support email before release (`npm run check:legal`) |
 
 ## Stubs
 
