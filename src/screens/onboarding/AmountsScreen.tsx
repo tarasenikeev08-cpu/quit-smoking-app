@@ -1,8 +1,9 @@
 import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
+import Text from '@/components/Text';
 import Stepper from '@/components/Stepper';
 import {colors} from '@/theme';
 import {useMetrics} from '@/theme/metrics';

@@ -14,6 +14,10 @@ import type {OnboardingParamList} from './types';
 
 const Stack = createNativeStackNavigator<OnboardingParamList>();
 
+const stepLayout = (props: React.ComponentProps<typeof StepTransition>) => (
+  <StepTransition {...props} />
+);
+
 /**
  * hook -> what you're quitting -> amounts -> quit date -> savings -> paywall.
  *
@@ -32,7 +36,7 @@ export default function OnboardingNavigator() {
             animation: 'slide_from_right',
             contentStyle: {backgroundColor: colors.paper},
           }}
-          screenLayout={props => <StepTransition {...props} />}
+          screenLayout={stepLayout}
         >
           <Stack.Screen name="Hook" component={HookScreen} />
           <Stack.Screen name="Quitting" component={QuittingScreen} />

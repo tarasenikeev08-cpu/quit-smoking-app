@@ -1,8 +1,9 @@
 import React from 'react';
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
+import Text from '@/components/Text';
 import {colors, radius} from '@/theme';
 import {useMetrics} from '@/theme/metrics';
 import {useStore} from '@/store';
@@ -44,7 +45,7 @@ export default function QuittingScreen() {
               key={t}
               onPress={() => setHabitType(t)}
               accessibilityRole="radio"
-              accessibilityState={{checked: selected}}
+              aria-checked={selected}
               accessibilityLabel={HABITS[t].label}
               style={({pressed}) => [
                 styles.option,

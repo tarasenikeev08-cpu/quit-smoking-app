@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="format-detection" content="telephone=no" />
     <title>Ember</title>
     <style>
@@ -20,6 +20,12 @@
          so a <Text> inside a <Pressable> cannot swallow the hold. */
       [role="button"],
       [role="button"] *,
+      [role="radio"],
+      [role="radio"] *,
+      [role="checkbox"],
+      [role="checkbox"] *,
+      [role="tab"],
+      [role="tab"] *,
       [data-focusable="true"],
       [data-focusable="true"] * {
         -webkit-user-select: none;

@@ -1,7 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {View, Text, StyleSheet, Pressable} from 'react-native';
+import {View, StyleSheet, Pressable} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 
+import Text from '@/components/Text';
 import Screen from '@/components/Screen';
 import Flame from '@/components/Flame';
 import Icon from '@/components/Icon';
@@ -45,18 +46,26 @@ export default function SlipScreen() {
 
   const close = () => nav.goBack();
 
+  // The screen stays touchable while it animates away: act once, so a double
+  // tap can't spend both of the month's restores on one slip.
+  const handled = useRef(false);
+
   const onRestore = () => {
+    if (handled.current) return;
+    handled.current = true;
     spendRestore();
     nav.goBack();
   };
 
   const onStartOver = () => {
+    if (handled.current) return;
     if (!armed) {
       setArmed(true);
       disarmTimer.current = setTimeout(() => setArmed(false), 4000);
       return;
     }
     if (disarmTimer.current) clearTimeout(disarmTimer.current);
+    handled.current = true;
     startOver();
     nav.goBack();
   };
@@ -92,7 +101,7 @@ export default function SlipScreen() {
 
         <View style={[styles.atRiskBand, {height: m.h(0.045)}]}>
           <Text style={[T.caption, styles.atRisk, {color: colors.muted}]}>
-            {streak}-day streak at risk
+            {streak > 0 ? `${streak}-day streak at risk` : 'Day one. Nothing lost.'}
           </Text>
         </View>
 
@@ -117,7 +126,7 @@ export default function SlipScreen() {
           <View style={styles.restoreInfo}>
             <Text style={[T.body, {fontWeight: '500', color: colors.ink}]}>Use a restore</Text>
             <Text style={[T.caption, {color: colors.muted, marginTop: 4}]}>
-              Keep your {streak}-day flame
+              {streak > 0 ? `Keep your ${streak}-day flame` : 'Nothing to restore yet'}
             </Text>
           </View>
           <View style={styles.restoreTag}>

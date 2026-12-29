@@ -16,7 +16,9 @@ const ICONS: Record<string, IconName> = {
 export default function TabBar({state, navigation}: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, {height: controls.tabBar.height + insets.bottom, paddingBottom: insets.bottom}]}>
+    <View
+      accessibilityRole="tablist"
+      style={[styles.bar, {height: controls.tabBar.height + insets.bottom, paddingBottom: insets.bottom}]}>
       {state.routes.map((route, index) => {
         const focused = state.index === index;
         const onPress = () => {
@@ -35,9 +37,9 @@ export default function TabBar({state, navigation}: BottomTabBarProps) {
             style={styles.tab}
             onPress={onPress}
             hitSlop={8}
-            accessibilityRole="button"
+            accessibilityRole="tab"
             accessibilityLabel={route.name}
-            accessibilityState={{selected: focused}}>
+            aria-selected={focused}>
             <Icon
               name={ICONS[route.name] ?? 'circle'}
               size={controls.tabIcon}

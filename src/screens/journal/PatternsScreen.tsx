@@ -1,15 +1,17 @@
 import React, {useState} from 'react';
-import {View, Text, StyleSheet, Pressable, LayoutChangeEvent} from 'react-native';
+import {View, StyleSheet, Pressable, LayoutChangeEvent} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import Svg, {Line, Path, Circle, Defs, LinearGradient, Stop} from 'react-native-svg';
 import dayjs from 'dayjs';
 
+import Text from '@/components/Text';
 import Screen from '@/components/Screen';
 import {Button, Card, Hair} from '@/components/ui';
 import {colors} from '@/theme';
 import {useMetrics} from '@/theme/metrics';
 import {useStore} from '@/store';
 import {useInsights} from '@/store/selectors';
+import {formatDay} from '@/lib/days';
 
 /** Horizontal inset so the first/last points and their labels aren't clipped. */
 const CHART_PAD_X = 18;
@@ -31,6 +33,7 @@ export default function PatternsScreen() {
   const m = useMetrics();
   const T = m.type;
   const journal = useStore(s => s.journal);
+  const today = useStore(s => s.today);
   const nav = useNavigation<any>();
   const [showLog, setShowLog] = useState(false);
 
@@ -181,7 +184,7 @@ export default function PatternsScreen() {
                 {
                   left: xAt(i) - AXIS_LABEL_W / 2,
                   width: AXIS_LABEL_W,
-                  color: hasData && i === insights.peakBucket ? colors.ink : colors.frame,
+                  color: hasData && i === insights.peakBucket ? colors.ink : colors.muted,
                   fontWeight: hasData && i === insights.peakBucket ? '600' : '400',
                 },
               ]}
@@ -221,7 +224,7 @@ export default function PatternsScreen() {
               {i > 0 && <Hair />}
               <View style={styles.logRow}>
                 <Text style={[T.body, {fontWeight: '500', color: colors.ink}]}>
-                  {dayjs(e.createdAt).format('MMM D · h:mma')}
+                  {`${formatDay(e.day, today)} · ${dayjs(e.createdAt).format('h:mma')}`}
                 </Text>
                 <Text style={[T.caption, {color: colors.muted, marginTop: 4}]}>
                   craving {e.craving}

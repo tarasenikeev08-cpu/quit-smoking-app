@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {AppState, Pressable, StyleSheet, Text, View} from 'react-native';
+import {AppState, Pressable, StyleSheet, View} from 'react-native';
 import {useIsFocused, useNavigation} from '@react-navigation/native';
 import Animated, {
   useAnimatedStyle,
@@ -9,6 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import Text from '@/components/Text';
 import Screen from '@/components/Screen';
 import LiveFlame from '@/components/LiveFlame';
 import CompanionWake from '@/components/CompanionWake';
@@ -130,10 +131,8 @@ function HomeContent() {
 
   return (
     <Animated.View style={[styles.fill, screenInStyle]}>
-      <Screen>
-      {/* the screen's own reaction: cool when dormant, warm as it wakes */}
-      <WarmWash />
-
+      {/* the wash is the screen's own reaction: cool when dormant, warm as it wakes */}
+      <Screen backdrop={<WarmWash />}>
       <View style={[styles.wrap, {paddingHorizontal: m.gutter}]}>
         {/* header 6.5% */}
         <View style={[styles.header, {height: m.band.header}]}>
@@ -182,7 +181,7 @@ function HomeContent() {
           </Animated.View>
           {/* the count runs from the user's real quit date (or last restart) */}
           <Text style={[m.type.label, styles.countLabel]}>
-            {streakStart >= today ? 'Day one · starting today' : `Days clean · since ${formatDay(streakStart, today)}`}
+            {streakStart >= today ? 'Day one · starting today' : `${streak === 1 ? 'Day' : 'Days'} clean · since ${formatDay(streakStart, today)}`}
           </Text>
         </View>
 

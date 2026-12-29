@@ -1,9 +1,11 @@
 # Ember — quit-smoking streak tracker
 
 React Native (bare) app. Warm-paper palette, amber flame as the only colour
-accent, ink line-art companions — per `Ember_Design_Reference.html`.
+accent, ink line-art companions — per `design/reference.html`, laid out to
+`Ember_Proportions.md`.
 
-> **Status:** UI shell + local domain logic complete and running on-device.
+> **Status:** UI and local logic complete, tested in Chrome. The iOS and Android
+> apps have **not been compiled or run on a device yet**.
 > **Backend (Supabase) and payments (RevenueCat/provider TBD) are STUBBED** —
 > see [Stubs](#stubs). No network calls, no accounts, no real billing yet.
 
@@ -23,7 +25,7 @@ npm run web
 > "Module not found: Can't resolve '…'". (`scripts/ensure-deps.js`)
 
 
-Then open **http://localhost:5173** in Chrome. This runs the exact same screens,
+Needs Node 22.15+. Then open **http://localhost:5173** in Chrome. This runs the exact same screens,
 navigation, and logic via **react-native-web** (webpack dev server, hot reload).
 Everything is usable: onboard, build a streak, check in, earn ranks, unlock and
 equip companions, run the slip/restore flow. Native-only bits (home-screen
@@ -56,21 +58,35 @@ npm run android
 The app is fully usable offline today.
 
 ```bash
-npm run typecheck   # tsc --noEmit (passes)
-npm test            # jest
+npm run typecheck
+npm run lint
+npm test
+npm run test:tz       # the logic tests in five timezones
+npm run web:build     # optimised production web build → dist-web/
+npm run check:legal   # fails until the legal placeholders are filled in
 ```
+
+### Release signing (Android)
+
+Release builds use your upload key when these are set in
+`~/.gradle/gradle.properties` (never in this repo): `EMBER_UPLOAD_STORE_FILE`,
+`EMBER_UPLOAD_STORE_PASSWORD`, `EMBER_UPLOAD_KEY_ALIAS`,
+`EMBER_UPLOAD_KEY_PASSWORD`. Without them the build falls back to the debug key,
+which Google Play rejects. The version lives in `package.json`, the Xcode project
+and `android/app/build.gradle`; a test fails if they differ.
 
 ## Architecture
 
 ```
 src/
-  theme/            design tokens (colours, type, spacing, strokes) + metrics
+  theme/            palette, radii, fixed sizes + screen-relative metrics
   anim/             the wake engine — shared motion state + motion tokens
   components/       Companion, LiveFlame, Embers, WarmWash, HoldButton, ui
   lib/              pure domain logic — streak, ranks, companions, savings, journal
                     plus haptics.ts / haptics.web.ts (native taptics, web no-op)
   store/            Zustand store (AsyncStorage-persisted) + selectors
-  screens/          onboarding · home · rank · journal · collection · slip
+  screens/          onboarding · home · rank · journal · collection · slip · settings
+  legal/            legal text generated from Ember_Legal_Pack.md
   navigation/       root gate, tabs, onboarding + journal stacks, custom TabBar
   services/         STUBS — data.ts (backend), purchases.ts (payments)
 supabase/schema.sql draft schema + RLS for the eventual Supabase wiring
@@ -145,6 +161,11 @@ is derived from them, so nothing can drift out of sync:
 - **Midnight / resume:** `src/lib/clock.ts` advances the store's `today` at
   local midnight and when the app returns to the foreground.
 
+**Storage failures never cost data.** Nothing is written until the saved data has
+been read successfully. If the read fails, the app says so and offers a retry
+instead of starting over; if the saved text is unreadable, it is kept under
+`ember-store-v1.corrupt` before a fresh start.
+
 **Schema changes:** the persisted data carries a version (`STORE_VERSION`).
 Changing its shape means bumping the version and adding a step to
 `migrateState` — earlier data (v0, from before onboarding collected real
@@ -164,9 +185,9 @@ excludes itself by default). Restoring the backup restores the app's state.
 Service, also linked from the onboarding hook and the paywall footer. They are
 rendered from `Ember_Legal_Pack.md` (repo root), bundled at build time by
 `scripts/build-legal.js` into `src/legal/pack.generated.ts`; each document is
-the section under a `#`/`##` heading naming it. **Until that file is added the
-app shows marked placeholder text** and `npm run check:legal` fails — run it
-before every submission.
+the section under a `#`/`##` heading naming it. `[DATE]` and the support email
+**are still placeholders**, so `npm run check:legal` fails — run it before every
+submission.
 
 **Delete my data.** Settings → Delete my data (with confirmation) resets the
 store and clears all of the app's AsyncStorage, then returns to a fresh

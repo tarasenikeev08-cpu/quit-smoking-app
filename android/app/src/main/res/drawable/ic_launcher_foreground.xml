@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- the reference flame, inside the 66dp safe circle -->
+    <group android:translateX="27.447" android:translateY="19.149" android:scaleX="0.5532" android:scaleY="0.5532">
+        <path android:fillColor="#F2A61E" android:pathData="M48 16 C40 40 20 48 24 76 C26 100 42 110 48 110 C54 110 70 100 72 76 C76 48 56 40 48 16Z" />
+        <path android:fillColor="#F6C945" android:pathData="M48 40 C43 56 33 62 36 80 C38 96 44 104 48 104 C52 104 58 96 60 80 C63 62 53 56 48 40Z" />
+        <path android:fillColor="#FBE9A8" android:pathData="M48 62 C45 72 40 76 42 86 C43 94 46 98 48 98 C50 98 53 94 54 86 C56 76 51 72 48 62Z" />
+    </group>
+</vector>

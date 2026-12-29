@@ -1,5 +1,5 @@
 import React, {createContext, useContext, useEffect, useMemo, useState} from 'react';
-import {AppState, Platform, Pressable, StyleSheet, Text, View} from 'react-native';
+import {AppState, Platform, Pressable, StyleSheet, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Animated, {
@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import Text from '@/components/Text';
 import Screen from '@/components/Screen';
 import Icon from '@/components/Icon';
 import CompanionWake from '@/components/CompanionWake';
@@ -236,7 +237,7 @@ export function OnboardingChrome() {
       style={[styles.chrome, {top: insets.top, paddingHorizontal: m.gutter}, wrapStyle]}
     >
       <View style={[styles.progressRow, {height: m.h(BANDS.header)}]}>
-        <View style={styles.segments} accessibilityElementsHidden>
+        <View style={[styles.segments, {width: m.w(0.34)}]} aria-hidden>
           {INPUT_STEPS.map((_, i) => (
             <Segment key={i} index={i} fill={fill} />
           ))}
@@ -345,7 +346,7 @@ const styles = StyleSheet.create({
 
   chrome: {position: 'absolute', left: 0, right: 0, zIndex: 10},
   progressRow: {justifyContent: 'center', alignItems: 'center'},
-  segments: {flexDirection: 'row', gap: 6, width: '38%'},
+  segments: {flexDirection: 'row', gap: 6},
   segment: {
     flex: 1,
     height: 3,

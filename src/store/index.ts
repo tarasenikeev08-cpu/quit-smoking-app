@@ -1,5 +1,5 @@
 import {create} from 'zustand';
-import {persist, createJSONStorage} from 'zustand/middleware';
+import {persist, PersistStorage, StorageValue} from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import dayjs from 'dayjs';
 
@@ -8,6 +8,7 @@ import {DayKey, addDays, dayKey, isDayKey, maxDay, todayKey} from '@/lib/days';
 import {
   StreakState,
   currentStreakDays,
+  heldOn,
   newStreak,
   progressDays,
   recordProgress,
@@ -31,7 +32,6 @@ import {JournalEntry, Trigger, TRIGGERS} from '@/lib/journal';
 import {RANKS, unlockedCompanions} from '@/lib/ranks';
 
 export {todayKey};
-export const DAY_FORMAT = 'YYYY-MM-DD';
 
 /** Furthest back a quit date can be set (~10 years). */
 export const MAX_QUIT_DAYS_AGO = 3650;
@@ -45,10 +45,14 @@ export const MAX_QUIT_DAYS_AGO = 3650;
  */
 export const STORE_VERSION = 1;
 export const STORE_KEY = 'ember-store-v1';
+/** Where an unreadable save is set aside, so it is never simply overwritten. */
+export const CORRUPT_KEY = `${STORE_KEY}.corrupt`;
 
 export type AppState = {
   /** runtime only: true once storage has been read (or found empty) */
   hydrated: boolean;
+  /** runtime only: storage exists but couldn't be read — nothing is written */
+  loadFailed: boolean;
   /**
    * Runtime only: the current calendar day. Selectors derive everything
    * date-based from this rather than calling the clock themselves, so they
@@ -78,6 +82,8 @@ export type AppState = {
   isPremium: boolean;
 
   // ---- actions ----
+  /** try reading storage again after `loadFailed` */
+  retryLoad: () => Promise<void>;
   /** advance `today` (and the rank high-water mark) if the day changed */
   syncToday: () => void;
   /** onboarding: pick what's being quit — resets the inputs to its defaults */
@@ -112,6 +118,8 @@ export type AppState = {
 type PersistedState = Omit<
   AppState,
   | 'hydrated'
+  | 'loadFailed'
+  | 'retryLoad'
   | 'today'
   | 'arrivedFromOnboarding'
   | 'clearArrival'
@@ -220,8 +228,11 @@ export function cleanState(p: unknown, today: DayKey): PersistedState {
   const s = isObj(p.streak) ? p.streak : {};
   const streakStart = isDayKey(s.streakStart) ? s.streakStart : today;
   const streak: StreakState = {
-    // a start in the future (clock was ahead) is pulled back to today
-    streakStart: streakStart > today ? today : streakStart,
+    // A start after today is kept as it is (it counts as 0 days until then).
+    // It means the device clock is behind right now; "correcting" it to today
+    // would save that wrong date and inflate the streak by years once the
+    // clock is fixed.
+    streakStart,
     bankedDays: Math.floor(num(s.bankedDays, 0)),
     bestLifetime: Math.floor(num(s.bestLifetime, 0)),
   };
@@ -303,6 +314,41 @@ export function migrateState(persisted: unknown, version: number, today: DayKey)
   return p;
 }
 
+/* -------------------------------- storage -------------------------------- */
+
+/**
+ * Writes stay off until the saved data has been read successfully. The device
+ * copy is the only copy: without this, one failed read at launch would leave
+ * the app on fresh defaults, and the next write would erase the user's streak
+ * and journal for good.
+ */
+let canWrite = false;
+
+const storage: PersistStorage<PersistedState> = {
+  getItem: async name => {
+    canWrite = false;
+    const raw = await AsyncStorage.getItem(name); // a failure here is retryable
+    if (raw === null) return null;
+    try {
+      return JSON.parse(raw) as StorageValue<PersistedState>;
+    } catch {
+      // Damaged beyond parsing: keep the original aside, then start fresh.
+      await AsyncStorage.setItem(CORRUPT_KEY, raw);
+      return null;
+    }
+  },
+  setItem: async (name, value) => {
+    if (!canWrite) return;
+    try {
+      await AsyncStorage.setItem(name, JSON.stringify(value));
+    } catch (e) {
+      // Every write holds the whole state, so the next one makes up for this.
+      console.warn('[Ember] Saving failed; will retry on the next change.', e);
+    }
+  },
+  removeItem: name => AsyncStorage.removeItem(name),
+};
+
 /* --------------------------------- store --------------------------------- */
 
 const pickData = (s: AppState): PersistedState => ({
@@ -321,9 +367,15 @@ export const useStore = create<AppState>()(
   persist(
     (set, get) => ({
       hydrated: false,
+      loadFailed: false,
       today: todayKey(),
       arrivedFromOnboarding: false,
       ...freshData(todayKey()),
+
+      retryLoad: async () => {
+        set({loadFailed: false});
+        await useStore.persist.rehydrate();
+      },
 
       syncToday: () => {
         const d = todayKey();
@@ -427,7 +479,7 @@ export const useStore = create<AppState>()(
         const s = get();
         set({
           today: d,
-          lastHeldAt: s.lastHeldAt ? maxDay(s.lastHeldAt, d) : d,
+          lastHeldAt: s.lastHeldAt && heldOn(s.lastHeldAt, d) ? maxDay(s.lastHeldAt, d) : d,
           streak: recordProgress(s.streak, d),
         });
       },
@@ -444,21 +496,34 @@ export const useStore = create<AppState>()(
         // the device storage itself — every key the app owns, not just ours —
         // so nothing of the old data remains on disk.
         get().resetAll();
-        await useStore.persist.clearStorage();
-        await AsyncStorage.clear();
+        // Independent attempts: one failing must not skip the other.
+        await AsyncStorage.removeItem(STORE_KEY).catch(() => {});
+        try {
+          await AsyncStorage.clear();
+        } catch {
+          // iOS reports an error when there is nothing left to clear. If keys
+          // do remain, remove them one by one — and let a real failure surface.
+          const keys = await AsyncStorage.getAllKeys();
+          await AsyncStorage.multiRemove(keys);
+        }
       },
     }),
     {
       name: STORE_KEY,
       version: STORE_VERSION,
-      storage: createJSONStorage(() => AsyncStorage),
+      storage,
       // Only the user's data is written; runtime fields never touch storage.
       partialize: pickData,
       migrate: (persisted, version) => migrateState(persisted, version, todayKey()) as AppState,
       merge: (persisted, current) => ({...current, ...cleanState(persisted, todayKey())}),
-      // Fires on success, on empty storage (first launch) AND on a storage
-      // error — in every case: stop the splash and bring dates up to today.
-      onRehydrateStorage: () => () => {
+      // Fires on success, on empty storage (first launch) and on an error.
+      onRehydrateStorage: () => (_state, error) => {
+        if (error) {
+          // Writes are still off, so the saved data is untouched on disk.
+          useStore.setState({loadFailed: true});
+          return;
+        }
+        canWrite = true;
         const d = todayKey();
         const s = useStore.getState();
         useStore.setState({

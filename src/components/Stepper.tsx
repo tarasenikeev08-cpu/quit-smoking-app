@@ -1,6 +1,7 @@
 import React, {useEffect, useRef} from 'react';
-import {Pressable, StyleSheet, Text, View, StyleProp, ViewStyle} from 'react-native';
+import {Platform, Pressable, StyleSheet, View, StyleProp, ViewStyle} from 'react-native';
 
+import Text from '@/components/Text';
 import {colors, radius} from '@/theme';
 import {useMetrics} from '@/theme/metrics';
 
@@ -91,7 +92,7 @@ export default function Stepper({
       hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{disabled: !enabled}}
+      aria-disabled={!enabled}
       style={[
         styles.btn,
         {width: btn, height: btn, borderRadius: btn / 2},
@@ -106,7 +107,11 @@ export default function Stepper({
   return (
     <View
       style={[styles.card, {height: h}, style]}
-      accessibilityRole="adjustable"
+      // Native: one adjustable element (swipe up/down to change). Web has no
+      // such gesture, so there it's a labelled group with two real buttons.
+      accessible={Platform.OS !== 'web'}
+      accessibilityRole={Platform.OS === 'web' ? undefined : 'adjustable'}
+      role={Platform.OS === 'web' ? 'group' : undefined}
       accessibilityLabel={accessibilityLabel}
       accessibilityActions={[{name: 'increment'}, {name: 'decrement'}]}
       onAccessibilityAction={e => {

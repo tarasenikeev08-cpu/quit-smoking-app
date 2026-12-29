@@ -7,7 +7,14 @@ import {Platform, useWindowDimensions} from 'react-native';
  * off ~1280px and the companion overflows the column. Keep in sync with the
  * #root max-width.
  */
-export const WEB_APP_MAX_WIDTH = 430;
+const WEB_APP_MAX_WIDTH = 430;
+
+/**
+ * The widest the layout ever gets. Every phone is narrower than this, so it
+ * only applies on tablets (and the web column), where the proportions would
+ * otherwise stretch: Screen centres its content in a column this wide.
+ */
+export const MAX_COLUMN_WIDTH = Platform.OS === 'web' ? WEB_APP_MAX_WIDTH : 480;
 
 /**
  * Screen-relative proportions — the single source of truth for layout.
@@ -59,8 +66,7 @@ export type Metrics = ReturnType<typeof useMetrics>;
 
 export function useMetrics() {
   const window = useWindowDimensions();
-  const width =
-    Platform.OS === 'web' ? Math.min(window.width, WEB_APP_MAX_WIDTH) : window.width;
+  const width = Math.min(window.width, MAX_COLUMN_WIDTH);
   const height = window.height;
   const base = baseType(height);
   const t = (r: number) => Math.round(base * r);

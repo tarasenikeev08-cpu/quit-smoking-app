@@ -1,8 +1,9 @@
 import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
+import Text from '@/components/Text';
 import {colors, radius} from '@/theme';
 import {useMetrics, Metrics} from '@/theme/metrics';
 import {useStore} from '@/store';
@@ -27,8 +28,10 @@ export default function SavingsScreen() {
   const spec = HABITS[habit.type];
 
   const spend = Math.round(monthlySpend(habit));
-  const times = Math.max(1, Math.round(spend / APP_PRICE));
+  // whole times over, rounded down: never claim more than the numbers show
+  const times = Math.floor(spend / APP_PRICE);
   const appPct = Math.max(4, Math.min(100, (APP_PRICE / Math.max(spend, 1)) * 100));
+  const spendPct = Math.max(4, Math.min(100, (spend / APP_PRICE) * 100));
 
   return (
     <OnboardingStep
@@ -51,7 +54,7 @@ export default function SavingsScreen() {
           m={m}
           label={spec.barLabel}
           value={formatMoney(habit, spend)}
-          pct={100}
+          pct={spendPct}
           color={colors.ink}
           valueColor={colors.onInk}
         />
@@ -67,7 +70,15 @@ export default function SavingsScreen() {
       <View style={{height: m.h(0.03)}} />
       <View style={[styles.footBand, {height: m.h(0.07)}]}>
         <Text style={[T.body, styles.foot]}>
-          Quitting pays for Ember <Text style={styles.bold}>{times}× over</Text>.
+          {times >= 2 ? (
+            <>
+              Quitting pays for Ember <Text style={styles.bold}>{times}× over</Text>.
+            </>
+          ) : times === 1 ? (
+            'Quitting pays for Ember.'
+          ) : (
+            `Ember is ${formatMoney(habit, APP_PRICE)} a month.`
+          )}
         </Text>
       </View>
     </OnboardingStep>

@@ -1,7 +1,8 @@
 import React from 'react';
-import {View, Text, StyleSheet, Pressable} from 'react-native';
+import {View, StyleSheet, Pressable} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 
+import Text from '@/components/Text';
 import Screen from '@/components/Screen';
 import Icon from '@/components/Icon';
 import Flame from '@/components/Flame';
@@ -56,7 +57,7 @@ export default function RankScreen() {
       <View style={[styles.miniRow, {height: m.h(0.095), gap: m.statGap}]}>
         <View style={styles.mini}>
           <Text style={[T.statValue, {color: colors.ink}]}>{lifetime}</Text>
-          <Text style={[T.label, {color: colors.muted}]}>lifetime days</Text>
+          <Text style={[T.label, {color: colors.muted}]}>lifetime {lifetime === 1 ? 'day' : 'days'}</Text>
         </View>
         <View style={styles.mini}>
           <View style={styles.miniVRow}>
@@ -107,7 +108,7 @@ export default function RankScreen() {
               <Text style={[T.body, styles.tierName, isCurrent && {color: colors.paper, fontWeight: '500'}]}>
                 {r.name}
               </Text>
-              <Text style={[T.caption, {color: isCurrent ? colors.mutedOnInk : colors.muted}]}>
+              <Text style={[T.caption, {color: colors.muted}]}>
                 {companionNameForRank(r)} · {r.threshold}d{isCurrent ? ' · now' : ''}
               </Text>
             </View>
@@ -124,7 +125,11 @@ export default function RankScreen() {
         </Text>
       </View>
 
-      <Pressable onPress={() => nav.navigate('Slip')} hitSlop={8} style={[styles.slipLink, {height: m.h(0.04)}]}>
+      <Pressable
+        onPress={() => nav.navigate('Slip')}
+        hitSlop={8}
+        accessibilityRole="button"
+        style={[styles.slipLink, {height: m.h(0.04)}]}>
         <Text style={[T.caption, styles.slipLinkTxt]}>Had a slip?</Text>
       </Pressable>
     </Screen>

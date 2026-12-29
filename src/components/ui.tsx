@@ -1,51 +1,14 @@
 import React from 'react';
 import {
-  Text,
   View,
   Pressable,
   StyleSheet,
-  TextStyle,
   ViewStyle,
   StyleProp,
 } from 'react-native';
+import Text from '@/components/Text';
 import {colors, radius, cardPadding} from '@/theme';
 import {useMetrics} from '@/theme/metrics';
-
-/* ---------------------------------- Text ---------------------------------- */
-
-type TxtProps = {
-  children: React.ReactNode;
-  style?: StyleProp<TextStyle>;
-  numberOfLines?: number;
-};
-
-/** Label token — 0.18x day-count, +2 letter, UPPERCASE. */
-export const Label = ({children, style}: TxtProps) => {
-  const m = useMetrics();
-  return <Text style={[m.type.label, {color: colors.muted}, style]}>{children}</Text>;
-};
-
-/** Caption token — 0.2x day-count. */
-export const Caption = ({children, style, numberOfLines}: TxtProps) => {
-  const m = useMetrics();
-  return (
-    <Text numberOfLines={numberOfLines} style={[m.type.caption, {color: colors.muted}, style]}>
-      {children}
-    </Text>
-  );
-};
-
-/** Body token — 0.27x day-count. */
-export const Body = ({children, style, numberOfLines}: TxtProps) => {
-  const m = useMetrics();
-  return (
-    <Text numberOfLines={numberOfLines} style={[m.type.body, {color: colors.ink}, style]}>
-      {children}
-    </Text>
-  );
-};
-
-export const Muted = Caption;
 
 /* --------------------------------- Button --------------------------------- */
 
@@ -150,33 +113,34 @@ export function Stat({
 /** Chip — 3.8% of screen height, pill radius. */
 export function Pill({
   label,
-  active,
+  active = false,
   onPress,
-  icon,
+  role = 'checkbox',
 }: {
   label: string;
   active?: boolean;
   onPress?: () => void;
-  icon?: React.ReactNode;
+  /** checkbox when several can be on; radio when picking one */
+  role?: 'checkbox' | 'radio';
 }) {
   const m = useMetrics();
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="button"
+      hitSlop={6}
+      accessibilityRole={role}
+      aria-checked={active}
       style={[
         styles.chip,
         {height: m.controls.chip.height, borderRadius: m.controls.chip.radius},
         active ? styles.chipActive : styles.chipIdle,
       ]}>
-      {icon}
       <Text
         selectable={false}
         style={[
           m.type.label,
           styles.chipText,
           {color: active ? colors.onInk : colors.muted},
-          icon ? {marginLeft: 6} : null,
         ]}>
         {label}
       </Text>

@@ -1,12 +1,13 @@
 import React, {useEffect, useState} from 'react';
-import {View, Text, StyleSheet, Pressable, ActivityIndicator, StatusBar} from 'react-native';
+import {View, StyleSheet, Pressable, ActivityIndicator, StatusBar} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
+import Text from '@/components/Text';
 import Flame from '@/components/Flame';
 import LegalLinks from '@/components/LegalLinks';
 import {colors, radius} from '@/theme';
-import {useMetrics} from '@/theme/metrics';
+import {MAX_COLUMN_WIDTH, useMetrics} from '@/theme/metrics';
 import {useStore} from '@/store';
 import {getOffering, purchase, restore, MockPlan} from '@/services/purchases';
 
@@ -156,7 +157,7 @@ export default function PaywallScreen() {
 
 const styles = StyleSheet.create({
   safe: {flex: 1, backgroundColor: colors.ink},
-  wrap: {flex: 1},
+  wrap: {flex: 1, width: '100%', maxWidth: MAX_COLUMN_WIDTH, alignSelf: 'center'},
   flameRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10},
   headlineBand: {justifyContent: 'center'},
   headline: {textAlign: 'center'},

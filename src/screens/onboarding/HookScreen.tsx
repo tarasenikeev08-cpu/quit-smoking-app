@@ -1,8 +1,9 @@
 import React from 'react';
-import {View, Text, StyleSheet} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
+import Text from '@/components/Text';
 import Screen from '@/components/Screen';
 import Flame from '@/components/Flame';
 import {Button} from '@/components/ui';

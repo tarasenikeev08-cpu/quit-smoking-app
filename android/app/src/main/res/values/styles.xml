@@ -1,8 +1,9 @@
 <resources>
 
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
+    <!-- One warm-paper palette: Light (not DayNight), with the paper colour behind
+         the app so launch never flashes white or black. -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
     </style>
 

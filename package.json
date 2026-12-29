@@ -1,6 +1,6 @@
 {
   "name": "QuitSmokingApp",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "android": "react-native run-android",
@@ -19,7 +19,7 @@
     "preweb": "node scripts/ensure-deps.js && node scripts/build-legal.js",
     "web": "webpack serve --config webpack.config.js",
     "preweb:build": "node scripts/ensure-deps.js && node scripts/build-legal.js",
-    "web:build": "webpack --config webpack.config.js"
+    "web:build": "webpack --config webpack.config.js --mode production"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.1.0",
@@ -70,9 +70,9 @@
     "typescript": "^6.0.3",
     "webpack": "^5.97.1",
     "webpack-cli": "^6.0.1",
-    "webpack-dev-server": "^5.2.0"
+    "webpack-dev-server": "^6.4.1"
   },
   "engines": {
-    "node": ">= 22.11.0"
+    "node": ">= 22.15.0"
   }
 }

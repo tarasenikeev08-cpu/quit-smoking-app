@@ -28,5 +28,3 @@ export function haptic(kind: HapticKind = 'light'): void {
     // no haptics on this device — not worth surfacing
   }
 }
-
-export const HAPTICS_SUPPORTED = true;

@@ -2,9 +2,9 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   AccessibilityActionEvent,
   LayoutChangeEvent,
+  Platform,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import Svg, {Defs, LinearGradient, RadialGradient, Rect, Stop} from 'react-native-svg';
@@ -17,13 +17,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import Text from '@/components/Text';
 import {colors} from '@/theme';
 import {useMetrics} from '@/theme/metrics';
 import {EASE_IN_OUT, HOLD_DURATION} from '@/anim/config';
 import {useWake} from '@/anim/wake';
 import {haptic} from '@/lib/platform';
-
-export {HOLD_DURATION};
 
 type Props = {
   /** fired once the hold completes */
@@ -219,7 +218,9 @@ export default function HoldButton({onComplete, companionName, firstHold = false
           accessibilityHint={
             awake ? undefined : firstHold ? 'Starts day one' : 'Logs today as a clean day'
           }
-          accessibilityState={{disabled: awake}}
+          aria-disabled={awake}
+          // RN Web only exposes the disabled state through the prop itself
+          disabled={Platform.OS === 'web' && awake}
           accessibilityActions={A11Y_ACTIONS}
           onAccessibilityAction={onAccessibilityAction}
           // react-native-web: data-* attributes land on the DOM node, so the
@@ -255,8 +256,7 @@ export default function HoldButton({onComplete, companionName, firstHold = false
             style={styles.labelLayer}
             onLayout={onLabelLayout}
             pointerEvents="none"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants">
+            aria-hidden>
             <Text selectable={false} style={[m.type.button, styles.noSelect, {color: colors.ink}]}>
               {label}
             </Text>
@@ -266,8 +266,7 @@ export default function HoldButton({onComplete, companionName, firstHold = false
           <Animated.View
             style={[styles.window, {width: innerW}, windowStyle]}
             pointerEvents="none"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants">
+            aria-hidden>
             <Animated.View style={[styles.labelLayer, {width: innerW}, windowTextStyle]}>
               <Text
                 selectable={false}

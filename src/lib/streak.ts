@@ -37,6 +37,18 @@ export function currentStreakDays(s: StreakState, today: DayKey): number {
   return Math.max(0, dayDiff(s.streakStart, today));
 }
 
+/**
+ * Is `today` already covered by the last completed hold? A hold one calendar
+ * day ahead still counts: flying west can put the local date back behind a day
+ * already held, and that day must not re-open. Anything further ahead can only
+ * be a wrong device clock, and must not lock the user out of future holds.
+ */
+export function heldOn(lastHeldAt: DayKey | null, today: DayKey): boolean {
+  if (lastHeldAt === null) return false;
+  const ahead = dayDiff(today, lastHeldAt);
+  return ahead === 0 || ahead === 1;
+}
+
 /** Lifetime clean days — banked plus current. Drives savings. */
 export function lifetimeDays(s: StreakState, today: DayKey): number {
   return s.bankedDays + currentStreakDays(s, today);

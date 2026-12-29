@@ -28,8 +28,9 @@ export default function SettingsScreen() {
   const onDelete = async () => {
     setDeleting(true);
     // Wipes storage and resets the store; the root navigator then swaps to a
-    // fresh onboarding on its own, closing this screen.
-    await deleteAllData();
+    // fresh onboarding on its own, closing this screen. The store is reset (and
+    // written over) before anything can fail, so the data is gone either way.
+    await deleteAllData().catch(e => console.warn('[Ember] Clearing storage failed', e));
   };
 
   return (
@@ -110,5 +111,5 @@ const styles = StyleSheet.create({
   flex: {flex: 1},
   danger: {color: colors.ink, fontWeight: '600'},
   dangerSub: {color: colors.muted, marginTop: 4},
-  version: {color: colors.frame, textAlign: 'center', marginTop: 40},
+  version: {color: colors.muted, textAlign: 'center', marginTop: 40},
 });

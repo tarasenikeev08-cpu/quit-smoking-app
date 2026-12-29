@@ -1,6 +1,6 @@
 import {useMemo} from 'react';
 import {useStore} from './index';
-import {currentStreakDays, lifetimeDays, progressDays} from '@/lib/streak';
+import {currentStreakDays, heldOn, lifetimeDays, progressDays} from '@/lib/streak';
 import {rankForDays, unlockedCompanions} from '@/lib/ranks';
 import {moneySaved, unitsAvoided, packsNotBought, HABITS} from '@/lib/savings';
 import {restoresLeft, FREE_RESTORES_PER_MONTH} from '@/lib/restores';
@@ -72,10 +72,5 @@ export const useCheckInStreak = () => useStore(s => checkInStreak(s.journal, s.t
 export const useRestoresLeft = () => useStore(s => restoresLeft(s.ledger, s.today));
 export {FREE_RESTORES_PER_MONTH};
 
-/**
- * True once today's "still clean" hold is done. `>=` rather than `===`: after
- * flying west the local date can fall back behind the day already held, and
- * that day must not re-open.
- */
-export const useHeldToday = () =>
-  useStore(s => s.lastHeldAt !== null && s.lastHeldAt >= s.today);
+/** True once today's "still clean" hold is done. */
+export const useHeldToday = () => useStore(s => heldOn(s.lastHeldAt, s.today));

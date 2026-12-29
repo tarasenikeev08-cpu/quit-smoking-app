@@ -1,7 +1,4 @@
-import {Platform} from 'react-native';
-
-export {haptic, HAPTICS_SUPPORTED} from './haptics';
-export type {HapticKind} from './haptics';
+export {haptic} from './haptics';
 
 /**
  * Native-only capabilities, stubbed so the app runs identically on web.
@@ -11,10 +8,5 @@ export type {HapticKind} from './haptics';
  *   bundle never pulls the native module in.
  * - home-screen widget: the medium widget in the design reference is a NATIVE
  *   artefact (iOS WidgetKit / Android App Widget). It cannot exist in a browser
- *   and is out of scope for the web target — see WIDGET_SUPPORTED.
+ *   and hasn't been built yet.
  */
-
-export const isWeb = Platform.OS === 'web';
-
-/** The home-screen widget only exists on native platforms. */
-export const WIDGET_SUPPORTED = !isWeb;

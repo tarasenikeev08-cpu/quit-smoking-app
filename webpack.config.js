@@ -26,81 +26,92 @@ const rnPackages = [
   '@react-native-async-storage',
 ].map(p => path.resolve(root, 'node_modules', p));
 
-module.exports = {
-  mode: 'development',
-  entry: path.resolve(root, 'index.web.js'),
-  output: {
-    path: path.resolve(root, 'dist-web'),
-    filename: 'bundle.js',
-    publicPath: '/',
-  },
-  resolve: {
-    alias: {
-      // Components come from react-native-web (patched with native-only stubs).
-      'react-native$': 'react-native-web',
-      '@': path.resolve(root, 'src'),
+module.exports = (_env, argv = {}) => {
+  const mode = argv.mode || 'development';
+  const production = mode === 'production';
+  // Babel's React Native preset picks dev or production JSX from NODE_ENV, so it
+  // has to agree with webpack's mode.
+  process.env.NODE_ENV = mode;
+
+  return {
+    mode,
+    entry: path.resolve(root, 'index.web.js'),
+    output: {
+      path: path.resolve(root, 'dist-web'),
+      // hashed in production, so a new release is never served from an old cache
+      filename: production ? 'bundle.[contenthash:8].js' : 'bundle.js',
+      clean: true,
+      publicPath: '/',
     },
-    extensions: [
-      '.web.tsx',
-      '.web.ts',
-      '.web.jsx',
-      '.web.js',
-      '.tsx',
-      '.ts',
-      '.jsx',
-      '.js',
-      '.json',
-    ],
-  },
-  module: {
-    rules: [
-      // RN libs ship ESM with extensionless relative imports; don't force
-      // fully-specified paths (webpack's strict ESM default).
-      {test: /\.[cm]?jsx?$/, resolve: {fullySpecified: false}},
-      {
-        test: /\.[jt]sx?$/,
-        // `javascript/auto` stops webpack enforcing strict ESM on files inside
-        // RN libs' `type: module` packages, so babel's CommonJS output (and the
-        // libs' own CJS files) load correctly.
-        type: 'javascript/auto',
-        include: [
-          path.resolve(root, 'src'),
-          path.resolve(root, 'App.tsx'),
-          path.resolve(root, 'index.web.js'),
-          ...rnPackages,
-        ],
-        use: {
-          loader: 'babel-loader',
-          options: {
-            configFile: false,
-            babelrc: false,
-            sourceType: 'unambiguous',
-            presets: ['module:@react-native/babel-preset'],
-            // MUST be last: compiles Reanimated worklets. babel.config.js is
-            // not used here (configFile:false), so it is repeated for web.
-            plugins: ['react-native-worklets/plugin'],
-            cacheDirectory: false,
+    resolve: {
+      alias: {
+        // Components come from react-native-web (patched with native-only stubs).
+        'react-native$': 'react-native-web',
+        '@': path.resolve(root, 'src'),
+      },
+      extensions: [
+        '.web.tsx',
+        '.web.ts',
+        '.web.jsx',
+        '.web.js',
+        '.tsx',
+        '.ts',
+        '.jsx',
+        '.js',
+        '.json',
+      ],
+    },
+    module: {
+      rules: [
+        // RN libs ship ESM with extensionless relative imports; don't force
+        // fully-specified paths (webpack's strict ESM default).
+        {test: /\.[cm]?jsx?$/, resolve: {fullySpecified: false}},
+        {
+          test: /\.[jt]sx?$/,
+          // `javascript/auto` stops webpack enforcing strict ESM on files inside
+          // RN libs' `type: module` packages, so babel's CommonJS output (and the
+          // libs' own CJS files) load correctly.
+          type: 'javascript/auto',
+          include: [
+            path.resolve(root, 'src'),
+            path.resolve(root, 'App.tsx'),
+            path.resolve(root, 'index.web.js'),
+            ...rnPackages,
+          ],
+          use: {
+            loader: 'babel-loader',
+            options: {
+              configFile: false,
+              babelrc: false,
+              sourceType: 'unambiguous',
+              presets: ['module:@react-native/babel-preset'],
+              // MUST be last: compiles Reanimated worklets. babel.config.js is
+              // not used here (configFile:false), so it is repeated for web.
+              plugins: ['react-native-worklets/plugin'],
+              cacheDirectory: false,
+            },
           },
         },
-      },
-      {
-        test: /\.(png|jpe?g|gif|svg|ttf|woff2?)$/,
-        type: 'asset/resource',
-      },
+        {
+          test: /\.(png|jpe?g|gif|svg|ttf|woff2?)$/,
+          type: 'asset/resource',
+        },
+      ],
+    },
+    plugins: [
+      new HtmlWebpackPlugin({template: path.resolve(root, 'public/index.html')}),
+      new webpack.DefinePlugin({
+        __DEV__: JSON.stringify(!production),
+      }),
     ],
-  },
-  plugins: [
-    new HtmlWebpackPlugin({template: path.resolve(root, 'public/index.html')}),
-    new webpack.DefinePlugin({
-      __DEV__: JSON.stringify(process.env.NODE_ENV !== 'production'),
-      'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
-    }),
-  ],
-  devServer: {
-    port: 5173,
-    host: '0.0.0.0',
-    historyApiFallback: true,
-    static: {directory: path.resolve(root, 'public')},
-    client: {overlay: true},
-  },
+    devServer: {
+      port: 5173,
+      host: '0.0.0.0',
+      historyApiFallback: true,
+      static: {directory: path.resolve(root, 'public')},
+      client: {overlay: true},
+    },
+    // one app bundle by design; warn only if it grows well past today's size
+    performance: {maxAssetSize: 2e6, maxEntrypointSize: 2e6},
+  };
 };

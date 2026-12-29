@@ -1,6 +1,7 @@
 import React from 'react';
-import {View, Text, StyleSheet, Pressable} from 'react-native';
+import {View, StyleSheet, Pressable} from 'react-native';
 
+import Text from '@/components/Text';
 import Screen from '@/components/Screen';
 import Companion from '@/components/Companion';
 import Icon from '@/components/Icon';
@@ -54,7 +55,10 @@ export default function CollectionScreen() {
 
       <View style={{height: m.h(0.03)}} />
 
-      <View style={[styles.grid, {gap: cellGap}]}>
+      <View
+        style={[styles.grid, {gap: cellGap}]}
+        accessibilityRole="radiogroup"
+        accessibilityLabel="Companions">
         {COMPANIONS.map(c => {
           const isUnlocked = unlocked.includes(c.id);
           const isNext = !!next && next.companion === c.id && !isUnlocked;
@@ -65,8 +69,12 @@ export default function CollectionScreen() {
               key={c.id}
               disabled={!isUnlocked}
               onPress={() => equip(c.id)}
-              accessibilityRole="button"
-              accessibilityLabel={c.name}
+              accessibilityRole="radio"
+              accessibilityLabel={
+                isUnlocked ? c.name : `${c.name}, locked until ${c.unlockDay} clean days`
+              }
+              aria-checked={isEquipped}
+              aria-disabled={!isUnlocked}
               style={[
                 styles.cell,
                 {height: cellH},
@@ -90,7 +98,7 @@ export default function CollectionScreen() {
               ) : (
                 <>
                   <Icon name="lock" size={Math.round(art * 0.6)} color={colors.frame} />
-                  <Text style={[T.caption, styles.cellTxt, {color: colors.frame}]}>{c.name}</Text>
+                  <Text style={[T.caption, styles.cellTxt, {color: colors.muted}]}>{c.name}</Text>
                 </>
               )}
             </Pressable>

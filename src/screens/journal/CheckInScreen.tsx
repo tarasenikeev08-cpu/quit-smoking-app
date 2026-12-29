@@ -1,7 +1,8 @@
 import React, {useEffect, useState} from 'react';
-import {View, Text, StyleSheet, Pressable} from 'react-native';
+import {View, StyleSheet, Pressable} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 
+import Text from '@/components/Text';
 import Screen from '@/components/Screen';
 import Mood, {MoodValue, MOOD_LABELS} from '@/components/Mood';
 import {Button, Pill} from '@/components/ui';
@@ -54,7 +55,7 @@ export default function CheckInScreen() {
       <View style={[styles.headerBand, {height: m.h(0.09)}]}>
         <View style={styles.headerRow}>
           <Text style={[T.h2, {color: colors.ink}]}>How was today?</Text>
-          <Pressable onPress={() => nav.navigate('Patterns')} hitSlop={8}>
+          <Pressable onPress={() => nav.navigate('Patterns')} hitSlop={12} accessibilityRole="button">
             <Text style={[T.body, {color: colors.muted}]}>Skip</Text>
           </Pressable>
         </View>
@@ -71,12 +72,16 @@ export default function CheckInScreen() {
 
       <View style={[styles.section, {height: m.h(0.15)}]}>
         <Text style={[T.label, {color: colors.muted}]}>Craving strength</Text>
-        <View style={styles.cravingRow}>
+        <View
+          style={styles.cravingRow}
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Craving strength">
           {CRAVING_STEPS.map(n => (
             <Pressable
               key={n}
-              accessibilityRole="button"
-              accessibilityLabel={`Craving ${n}`}
+              accessibilityRole="radio"
+              aria-checked={n === craving}
+              accessibilityLabel={`Craving ${n} of 5`}
               style={styles.cravingHit}
               onPress={() => setCraving(n)}>
               <View
@@ -107,21 +112,21 @@ export default function CheckInScreen() {
 
       <View style={[styles.section, {height: m.h(0.15)}]}>
         <Text style={[T.label, {color: colors.muted}]}>Mood</Text>
-        <View style={styles.moodRow}>
+        <View style={styles.moodRow} accessibilityRole="radiogroup" accessibilityLabel="Mood">
           {MOODS.map(n => (
             <Pressable
               key={n}
               onPress={() => setMood(n)}
-              accessibilityRole="button"
+              accessibilityRole="radio"
               accessibilityLabel={MOOD_LABELS[n]}
-              accessibilityState={{selected: n === mood}}
+              aria-checked={n === mood}
               style={styles.moodHit}>
               <Mood value={n} size={moodSize} active={n === mood} />
               <Text
                 style={[
                   T.caption,
                   styles.moodLabel,
-                  {color: n === mood ? colors.ink : colors.frame},
+                  {color: n === mood ? colors.ink : colors.muted},
                 ]}>
                 {MOOD_LABELS[n]}
               </Text>

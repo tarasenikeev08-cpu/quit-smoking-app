@@ -1,5 +1,5 @@
 import React from 'react';
-import {Linking, Pressable, StyleSheet, Text, View} from 'react-native';
+import {Linking, Platform, Pressable, StyleSheet, Text, View} from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
 
 import Screen from '@/components/Screen';
@@ -128,5 +128,5 @@ const styles = StyleSheet.create({
   link: {textDecorationLine: 'underline', color: colors.ink},
   bold: {fontWeight: '600'},
   italic: {fontStyle: 'italic'},
-  code: {fontFamily: 'Menlo, monospace', fontSize: 14},
+  code: {fontFamily: Platform.select({ios: 'Menlo', default: 'monospace'}), fontSize: 14},
 });

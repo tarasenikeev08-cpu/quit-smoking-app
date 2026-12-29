@@ -1,9 +1,10 @@
 import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import dayjs from 'dayjs';
 
+import Text from '@/components/Text';
 import Stepper from '@/components/Stepper';
 import {Pill} from '@/components/ui';
 import {colors} from '@/theme';
@@ -78,11 +79,12 @@ export default function QuitDateScreen() {
       </Stepper>
 
       <View style={{height: m.h(0.03)}} />
-      <View style={[styles.presets, {height: m.h(0.06)}]}>
+      <View accessibilityRole="radiogroup" style={[styles.presets, {height: m.h(0.06)}]}>
         {PRESETS.map(p => (
           <Pill
             key={p.label}
             label={p.label}
+            role="radio"
             active={ago === p.daysAgo}
             onPress={() => setQuitDate(addDays(today, -p.daysAgo))}
           />

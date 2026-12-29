@@ -5,6 +5,7 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
 import OnboardingNavigator from './OnboardingNavigator';
 import TabNavigator from './TabNavigator';
+import Notice from '@/components/Notice';
 import SlipScreen from '@/screens/slip/SlipScreen';
 import PaywallScreen from '@/screens/onboarding/PaywallScreen';
 import SettingsScreen from '@/screens/settings/SettingsScreen';
@@ -24,7 +25,20 @@ const navTheme: Theme = {
 export default function RootNavigator() {
   useDayClock();
   const hydrated = useStore(s => s.hydrated);
+  const loadFailed = useStore(s => s.loadFailed);
+  const retryLoad = useStore(s => s.retryLoad);
   const onboarded = useStore(s => s.onboarded);
+
+  if (loadFailed) {
+    return (
+      <Notice
+        title="Couldn’t load your data."
+        body="It’s still saved on this device. Nothing has been changed."
+        cta="Try again"
+        onPress={retryLoad}
+      />
+    );
+  }
 
   if (!hydrated) {
     return (

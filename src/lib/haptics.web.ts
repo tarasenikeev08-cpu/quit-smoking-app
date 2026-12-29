@@ -6,5 +6,3 @@ export type HapticKind = 'tick' | 'light' | 'medium' | 'success' | 'warning';
  * visual-only. Same signature as haptics.ts so callers need no platform check.
  */
 export function haptic(_kind: HapticKind = 'light'): void {}
-
-export const HAPTICS_SUPPORTED = false;
