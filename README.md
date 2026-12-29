@@ -4,8 +4,9 @@ React Native (bare) app. Warm-paper palette, amber flame as the only colour
 accent, ink line-art companions — per `design/reference.html`, laid out to
 `Ember_Proportions.md`.
 
-> **Status:** UI and local logic complete, tested in Chrome. The iOS and Android
-> apps have **not been compiled or run on a device yet**.
+> **Status:** UI and local logic complete, tested in Chrome. The Android
+> release build compiles; the iOS build has not been tried, and **neither has been
+> run on a device yet**.
 > **Backend (Supabase) and payments (RevenueCat/provider TBD) are STUBBED** —
 > see [Stubs](#stubs). No network calls, no accounts, no real billing yet.
 
@@ -49,7 +50,7 @@ cd ios && pod install && cd ..   # required: Reanimated, worklets, haptics are n
 npm run ios
 ```
 
-Android (needs Android Studio + a running emulator or device):
+Android (needs Android Studio, JDK 17 + a running emulator or device):
 
 ```bash
 npm run android
