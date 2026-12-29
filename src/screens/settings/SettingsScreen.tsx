@@ -9,11 +9,14 @@ import {Card, Hair} from '@/components/ui';
 import {colors} from '@/theme';
 import {useMetrics} from '@/theme/metrics';
 import {useStore} from '@/store';
+import {formatDay} from '@/lib/days';
+import {formatAmount, unitFor} from '@/lib/savings';
+import {quitDateOf} from '@/lib/streak';
 import {LEGAL_DOCS} from '@/legal';
 import {version} from '../../../package.json';
 
 /**
- * SETTINGS — legal documents, and deleting everything Ember has stored.
+ * SETTINGS — the habit and quit date, legal documents, and deleting everything Ember has stored.
  * v1 is local-first with no account, so "delete my data" means erasing the
  * device's copy, which is the only copy.
  */
@@ -21,6 +24,9 @@ export default function SettingsScreen() {
   const nav = useNavigation<any>();
   const m = useMetrics();
   const T = m.type;
+  const habit = useStore(s => s.habit);
+  const today = useStore(s => s.today);
+  const quitDate = useStore(s => quitDateOf(s.quitDate, s.streak));
   const deleteAllData = useStore(s => s.deleteAllData);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -44,6 +50,23 @@ export default function SettingsScreen() {
       <Text accessibilityRole="header" style={[T.h1, styles.title]}>
         Settings
       </Text>
+
+      <Text style={[T.label, styles.section]}>Your habit</Text>
+      <Card style={styles.card}>
+        <Pressable
+          onPress={() => nav.navigate('EditHabit')}
+          accessibilityRole="button"
+          style={({pressed}) => [styles.row, {minHeight: m.controls.primary.height}, pressed && styles.pressed]}>
+          <View style={styles.flex}>
+            <Text style={[T.body, styles.rowText]}>Habit and quit date</Text>
+            <Text style={[T.caption, styles.rowSub]}>
+              {formatAmount(habit.amountPerDay)} {unitFor(habit, habit.amountPerDay)} a day · quit{' '}
+              {formatDay(quitDate, today)}
+            </Text>
+          </View>
+          <Icon name="chevronRight" size={18} color={colors.muted} />
+        </Pressable>
+      </Card>
 
       <Text style={[T.label, styles.section]}>Legal</Text>
       <Card style={styles.card}>
@@ -74,7 +97,7 @@ export default function SettingsScreen() {
           style={({pressed}) => [styles.row, {minHeight: m.controls.primary.height}, pressed && styles.pressed]}>
           <View style={styles.flex}>
             <Text style={[T.body, styles.danger]}>Delete my data</Text>
-            <Text style={[T.caption, styles.dangerSub]}>
+            <Text style={[T.caption, styles.rowSub]}>
               Permanent. Erases your streak, journal, companions and onboarding answers.
             </Text>
           </View>
@@ -110,6 +133,6 @@ const styles = StyleSheet.create({
   note: {color: colors.muted},
   flex: {flex: 1},
   danger: {color: colors.ink, fontWeight: '600'},
-  dangerSub: {color: colors.muted, marginTop: 4},
+  rowSub: {color: colors.muted, marginTop: 4},
   version: {color: colors.muted, textAlign: 'center', marginTop: 40},
 });

@@ -2,15 +2,14 @@ import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import dayjs from 'dayjs';
 
 import Text from '@/components/Text';
-import Stepper from '@/components/Stepper';
+import QuitDateStepper from '@/components/QuitDateStepper';
 import {Pill} from '@/components/ui';
 import {colors} from '@/theme';
 import {useMetrics} from '@/theme/metrics';
-import {useStore, MAX_QUIT_DAYS_AGO} from '@/store';
-import {addDays, dayDiff, relativeDay} from '@/lib/days';
+import {useStore} from '@/store';
+import {addDays, dayDiff} from '@/lib/days';
 import type {OnboardingParamList} from '@/navigation/types';
 import {OnboardingStep} from './flow';
 
@@ -45,9 +44,6 @@ export default function QuitDateScreen() {
     setQuitDate(addDays(cur, n));
   };
 
-  const big = dayjs(day).format('ddd D MMM');
-  const yearNote = day.slice(0, 4) !== today.slice(0, 4) ? ` · ${day.slice(0, 4)}` : '';
-
   return (
     <OnboardingStep
       headline="When did you quit?"
@@ -59,24 +55,7 @@ export default function QuitDateScreen() {
       }}
     >
       <View style={{height: m.h(0.03)}} />
-      <Stepper
-        heightFraction={0.16}
-        value={big}
-        accessibilityLabel={`Quit date ${dayjs(day).format('dddd D MMMM YYYY')}, ${relativeDay(
-          day,
-          today,
-        )}`}
-        onDecrement={() => shift(-1)}
-        onIncrement={() => shift(1)}
-        canDecrement={ago < MAX_QUIT_DAYS_AGO}
-        canIncrement={ago > 0}
-      >
-        <Text style={[T.h1, {color: colors.ink}]}>{big}</Text>
-        <Text style={[T.caption, styles.relative]}>
-          {relativeDay(day, today)}
-          {yearNote}
-        </Text>
-      </Stepper>
+      <QuitDateStepper day={day} today={today} onShift={shift} />
 
       <View style={{height: m.h(0.03)}} />
       <View accessibilityRole="radiogroup" style={[styles.presets, {height: m.h(0.06)}]}>
@@ -100,7 +79,6 @@ export default function QuitDateScreen() {
 }
 
 const styles = StyleSheet.create({
-  relative: {color: colors.muted, marginTop: 6},
   presets: {
     flexDirection: 'row',
     alignItems: 'center',

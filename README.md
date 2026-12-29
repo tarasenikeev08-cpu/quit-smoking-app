@@ -155,6 +155,11 @@ is derived from them, so nothing can drift out of sync:
 - **Streak and lifetime are separate.** A logged slip (start over) banks the
   current streak into lifetime and restarts it today; lifetime, rank, savings
   and companions never go down.
+- **Settings → Habit and quit date** corrects the onboarding answers. Savings
+  recalculate for every clean day. Without a logged slip the streak moves to the
+  new date; after one, the current streak stays and only lifetime days change
+  (the quit date can't be later than the first slip). This is the one thing that
+  can lower rank, so the app asks first.
 - **A missed day doesn't break the streak** — not opening the app isn't a
   slip. (It does break the separate check-in streak.)
 - **Free restores: 2 per calendar month**, counted from the ledger, so they

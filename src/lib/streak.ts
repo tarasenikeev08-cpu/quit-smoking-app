@@ -1,4 +1,5 @@
-import {DayKey, dayDiff} from './days';
+import {DayKey, addDays, dayDiff} from './days';
+import type {LedgerEvent} from './restores';
 
 /**
  * Streak state. Two numbers are kept deliberately separate:
@@ -76,4 +77,46 @@ export function startOver(s: StreakState, today: DayKey): StreakState {
     bankedDays: recorded.bankedDays + currentStreakDays(recorded, today),
     bestLifetime: recorded.bestLifetime,
   };
+}
+
+/** The quit date on record. Without one: clean days earned before this streak. */
+export const quitDateOf = (quitDate: DayKey | null, s: StreakState): DayKey =>
+  quitDate ?? addDays(s.streakStart, -s.bankedDays);
+
+/**
+ * The latest quit date that still fits a logged slip: the day of the first
+ * start-over (you can't have slipped before quitting). null = never started over.
+ */
+export function latestQuitDate(
+  quitDate: DayKey,
+  s: StreakState,
+  ledger: LedgerEvent[],
+): DayKey | null {
+  const resets = ledger.filter(e => e.kind === 'reset').map(e => e.day);
+  if (resets.length > 0) return resets.reduce((a, b) => (a <= b ? a : b));
+  // upgraded from the first version, which kept banked days but no slip history
+  return s.bankedDays > 0 || s.streakStart !== quitDate ? s.streakStart : null;
+}
+
+/**
+ * The user corrects the quit date they entered.
+ *   never started over — the current streak simply starts on the new date
+ *   started over before — the current streak began at that slip, so it stays;
+ *                         the days gained or lost belong to the banked ones
+ * The high-water mark is recomputed too: a mistyped date must not leave behind
+ * a rank that was never earned. (A slip, by contrast, never lowers it.)
+ */
+export function correctQuitDate(
+  s: StreakState,
+  ledger: LedgerEvent[],
+  from: DayKey,
+  to: DayKey,
+  today: DayKey,
+): StreakState {
+  if (from === to) return s;
+  const next =
+    latestQuitDate(from, s, ledger) === null
+      ? newStreak(to)
+      : {...s, bankedDays: Math.max(0, s.bankedDays + dayDiff(to, from)), bestLifetime: 0};
+  return recordProgress(next, today);
 }

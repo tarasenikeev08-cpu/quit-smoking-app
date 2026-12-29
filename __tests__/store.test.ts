@@ -260,3 +260,71 @@ describe('time changes, through the store', () => {
     expect(S().journal.map(e => e.day)).toEqual(['2026-11-11', '2026-11-10']);
   });
 });
+
+describe('correcting the habit and quit date later', () => {
+  const at20 = () => ({...S().habit, pricePerPack: 20});
+
+  test('a new price recalculates savings and leaves the days alone', async () => {
+    onboard();
+    const before = S().streak;
+    S().editHabit(at20(), '2026-11-05');
+    expect(S().streak).toEqual(before);
+    expect(moneySaved(S().habit, lifetime())).toBe(100);
+    await flush();
+    await restart();
+    expect(S().habit.pricePerPack).toBe(20);
+  });
+
+  test('without a slip the streak follows the quit date, both ways', () => {
+    onboard();
+    S().editHabit(S().habit, '2026-10-01');
+    expect([S().quitDate, streak(), lifetime(), S().streak.bestLifetime]).toEqual(['2026-10-01', 40, 40, 40]);
+    S().equip('luna');
+    expect(S().equipped).toBe('luna');
+    // a mistyped date must not leave an unearned rank or companion behind
+    S().editHabit(S().habit, '2026-11-08');
+    expect([streak(), lifetime(), S().streak.bestLifetime, S().equipped]).toEqual([2, 2, 2, 'puff']);
+  });
+
+  test('after a slip only lifetime moves; the current streak stays', () => {
+    onboard();
+    S().startOver(); // 10 Nov, banks 5
+    jest.setSystemTime(at(2026, 11, 13));
+    S().syncToday();
+    expect([streak(), lifetime()]).toEqual([3, 8]);
+    S().editHabit(S().habit, '2026-10-31');
+    expect([streak(), lifetime()]).toEqual([3, 13]);
+    // no later than the slip itself
+    S().editHabit(S().habit, '2026-11-12');
+    expect([S().quitDate, streak(), lifetime()]).toEqual(['2026-11-10', 3, 3]);
+  });
+
+  test('a habit-only edit after a slip never touches rank or days', () => {
+    onboard();
+    S().startOver();
+    const before = S().streak;
+    S().editHabit(at20(), S().quitDate as string);
+    expect(S().streak).toEqual(before);
+  });
+
+  test('future, ancient and malformed dates are refused or clamped', () => {
+    onboard();
+    S().editHabit(S().habit, 'nonsense');
+    expect(S().quitDate).toBe('2026-11-05');
+    S().editHabit(S().habit, '2030-01-01');
+    expect([S().quitDate, streak()]).toEqual(['2026-11-10', 0]);
+    S().editHabit(S().habit, '1990-01-01');
+    expect(streak()).toBe(3650);
+  });
+
+  test('restores, journal and today’s hold survive an edit', () => {
+    onboard();
+    S().markHeld();
+    S().logEntry({craving: 2, triggers: [], mood: 4});
+    S().spendRestore();
+    S().editHabit(at20(), '2026-11-01');
+    expect(S().lastHeldAt).toBe('2026-11-10');
+    expect(S().journal).toHaveLength(1);
+    expect(restoresLeft(S().ledger, S().today)).toBe(1);
+  });
+});

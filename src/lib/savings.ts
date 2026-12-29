@@ -106,6 +106,25 @@ export function clampHabit(h: Habit): Habit {
   };
 }
 
+/** The three numbers a user can step up and down. */
+export type HabitField = 'amountPerDay' | 'pricePerPack' | 'unitsPerPack';
+
+export function habitRange(type: HabitType, key: HabitField): Range {
+  const s = HABITS[type];
+  return key === 'amountPerDay' ? s.amount : key === 'pricePerPack' ? s.price : s.perPack;
+}
+
+/** One stepper press on a field, kept inside its range. */
+export function stepHabit(h: Habit, key: HabitField, dir: 1 | -1): Habit {
+  return clampHabit({...h, [key]: h[key] + dir * habitRange(h.type, key).step});
+}
+
+export const sameHabit = (a: Habit, b: Habit): boolean =>
+  a.type === b.type &&
+  a.amountPerDay === b.amountPerDay &&
+  a.pricePerPack === b.pricePerPack &&
+  a.unitsPerPack === b.unitsPerPack;
+
 /** What the habit cost per day. */
 export function dailySpend(h: Habit): number {
   return (h.amountPerDay / h.unitsPerPack) * h.pricePerPack;

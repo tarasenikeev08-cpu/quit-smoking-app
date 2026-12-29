@@ -7,10 +7,13 @@ import {CompanionId} from '@/components/Companion';
 import {DayKey, addDays, dayKey, isDayKey, maxDay, todayKey} from '@/lib/days';
 import {
   StreakState,
+  correctQuitDate,
   currentStreakDays,
   heldOn,
+  latestQuitDate,
   newStreak,
   progressDays,
+  quitDateOf,
   recordProgress,
   startOver as startOverStreak,
 } from '@/lib/streak';
@@ -94,6 +97,8 @@ export type AppState = {
   setQuitDate: (day: DayKey) => void;
   /** last onboarding step: start the streak from the quit date */
   finishOnboarding: () => void;
+  /** settings: correct the habit and quit date entered in onboarding */
+  editHabit: (habit: Habit, quitDate: DayKey) => void;
   /** the first hold after onboarding has happened */
   clearArrival: () => void;
   /** save today's check-in (replaces an earlier one from today) */
@@ -128,6 +133,7 @@ type PersistedState = Omit<
   | 'updateHabit'
   | 'setQuitDate'
   | 'finishOnboarding'
+  | 'editHabit'
   | 'logEntry'
   | 'spendRestore'
   | 'startOver'
@@ -349,6 +355,12 @@ const storage: PersistStorage<PersistedState> = {
   removeItem: name => AsyncStorage.removeItem(name),
 };
 
+/** Keep a quit date between ten years ago and `latest`. */
+function clampQuitDate(day: DayKey, latest: DayKey): DayKey {
+  const earliest = addDays(todayKey(), -MAX_QUIT_DAYS_AGO);
+  return day > latest ? latest : day < earliest ? earliest : day;
+}
+
 /* --------------------------------- store --------------------------------- */
 
 const pickData = (s: AppState): PersistedState => ({
@@ -393,11 +405,7 @@ export const useStore = create<AppState>()(
       updateHabit: patch => set(s => ({habit: clampHabit({...s.habit, ...patch})})),
 
       setQuitDate: day => {
-        const d = todayKey();
-        if (!isDayKey(day)) return;
-        const earliest = addDays(d, -MAX_QUIT_DAYS_AGO);
-        const clamped = day > d ? d : day < earliest ? earliest : day;
-        set({quitDate: clamped});
+        if (isDayKey(day)) set({quitDate: clampQuitDate(day, todayKey())});
       },
 
       finishOnboarding: () => {
@@ -414,6 +422,28 @@ export const useStore = create<AppState>()(
           // Home opens with the companion waiting for it.
           lastHeldAt: null,
           arrivedFromOnboarding: true,
+        });
+      },
+
+      editHabit: (habit, day) => {
+        const d = todayKey();
+        const s = get();
+        const from = quitDateOf(s.quitDate, s.streak);
+        let to = from;
+        if (isDayKey(day) && day !== from) {
+          const slip = latestQuitDate(from, s.streak, s.ledger);
+          to = clampQuitDate(day, slip !== null && slip < d ? slip : d);
+        }
+        const streak = correctQuitDate(s.streak, s.ledger, from, to, d);
+        set({
+          today: d,
+          habit: clampHabit(habit),
+          quitDate: to,
+          streak,
+          // a correction can lower the rank; don't keep a companion it re-locked
+          equipped: unlockedCompanions(progressDays(streak, d)).includes(s.equipped)
+            ? s.equipped
+            : 'puff',
         });
       },
 

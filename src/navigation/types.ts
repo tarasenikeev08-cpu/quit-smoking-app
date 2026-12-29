@@ -28,6 +28,7 @@ export type RootParamList = {
   Slip: undefined;
   Paywall: undefined; // reachable from in-app upsell
   Settings: undefined;
+  EditHabit: undefined;
   /** a legal document; reachable during onboarding too */
   Legal: {doc: LegalDocId};
 };

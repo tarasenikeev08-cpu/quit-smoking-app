@@ -9,6 +9,7 @@ import Notice from '@/components/Notice';
 import SlipScreen from '@/screens/slip/SlipScreen';
 import PaywallScreen from '@/screens/onboarding/PaywallScreen';
 import SettingsScreen from '@/screens/settings/SettingsScreen';
+import EditHabitScreen from '@/screens/settings/EditHabitScreen';
 import LegalScreen from '@/screens/settings/LegalScreen';
 import {useStore} from '@/store';
 import {useDayClock} from '@/lib/clock';
@@ -69,6 +70,7 @@ export default function RootNavigator() {
             {/* only while onboarded: deleting your data unmounts it and the
                 navigator falls straight back to a fresh onboarding */}
             <Stack.Screen name="Settings" component={SettingsScreen} />
+            <Stack.Screen name="EditHabit" component={EditHabitScreen} />
           </Stack.Group>
         )}
         {/* legal docs are reachable from onboarding and paywall footers too */}
